@@ -4,27 +4,110 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Git Training - Task Manager</title>
+    <title>DailyFlow - Smart Task Manager</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="container">
-        <h1>My Task Manager</h1>
-        <p>Manage your daily tasks</p>
 
-        <div class="task-input">
-            <input type="text" id="taskInput"
-                   placeholder="Enter a new task...">
-            <button onclick="addTask()">Add Task</button>
-        </div>
+    <div class="dashboard">
 
-        <div class="filters">
-            <button onclick="filterTasks('all')">All</button>
-            <button onclick="filterTasks('pending')">Pending</button>
-            <button onclick="filterTasks('completed')">Completed</button>
-        </div>
+        <!-- Header -->
+        <header class="header">
+            <div>
+                <h1>✔ DailyFlow</h1>
+                <p>Smart task manager · Add, complete & track progress</p>
+            </div>
+            <span class="focus">▦ Today's focus</span>
+        </header>
 
-        <ul id="taskList"></ul>
+        <!-- Add Task Form -->
+        <section class="add-section">
+            <h2>🔵 Add New Task</h2>
+
+            <div class="form-grid">
+                <div class="field">
+                    <label>Task Name</label>
+                    <input type="text" id="taskName"
+                        placeholder="e.g., Finish project report">
+                </div>
+
+                <div class="field">
+                    <label>Time</label>
+                    <input type="time" id="taskTime">
+                </div>
+
+                <div class="field">
+                    <label>Priority</label>
+                    <select id="taskPriority">
+                        <option value="Medium">🟠 Medium</option>
+                        <option value="High">🔴 High</option>
+                        <option value="Low">🟢 Low</option>
+                    </select>
+                </div>
+
+                <button id="addTaskBtn">＋ Add Task</button>
+            </div>
+        </section>
+
+        <!-- Statistics -->
+        <section class="stats">
+            <div class="stat-card">
+                <div>
+                    <p>☷ Total Tasks</p>
+                    <h2 id="totalTasks">6</h2>
+                </div>
+                <span class="stat-icon">☷</span>
+            </div>
+
+            <div class="stat-card">
+                <div>
+                    <p>✔ Completed</p>
+                    <h2 class="green" id="completedTasks">2</h2>
+                </div>
+                <span class="stat-icon green">✔</span>
+            </div>
+
+            <div class="stat-card">
+                <div>
+                    <p>⌛ Pending</p>
+                    <h2 class="yellow" id="pendingTasks">4</h2>
+                </div>
+                <span class="stat-icon yellow">◷</span>
+            </div>
+        </section>
+
+        <!-- Completion Overview -->
+        <section class="overview">
+            <div>
+                <h2>Completion overview</h2>
+                <p>Track your daily productivity</p>
+            </div>
+
+            <div class="progress-area">
+                <div class="progress-circle" id="progressCircle">
+                    <span id="progressPercent">33%</span>
+                </div>
+                <div>
+                    <p class="progress-label" id="progressLabel">33% done</p>
+                    <p>↗ Keep momentum!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Task List -->
+        <section class="tasks-section">
+            <div class="task-heading">
+                <h2>My Tasks</h2>
+                <select id="taskFilter">
+                    <option value="all">All Tasks</option>
+                    <option value="pending">Pending</option>
+                    <option value="completed">Completed</option>
+                </select>
+            </div>
+
+            <div id="taskList"></div>
+        </section>
+
     </div>
 
     <script src="script.js"></script>
