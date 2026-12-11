@@ -1,81 +1,168 @@
 
-let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
-let currentFilter = "all";
+const taskName = document.getElementById("taskName");
+const taskTime = document.getElementById("taskTime");
+const taskPriority = document.getElementById("taskPriority");
+const addTaskBtn = document.getElementById("addTaskBtn");
+const taskList = document.getElementById("taskList");
+const taskFilter = document.getElementById("taskFilter");
 
-function saveTasks() {
-    localStorage.setItem("tasks", JSON.stringify(tasks));
+let tasks = JSON.parse(localStorage.getItem("dailyFlowTasks"));
+
+if (!tasks) {
+    tasks = [
+        { id: 1, name: "Complete project report", time: "10:00", priority: "High", completed: true },
+        { id: 2, name: "Check team emails", time: "11:00", priority: "Medium", completed: true },
+        { id: 3, name: "Attend team meeting", time: "12:30", priority: "High", completed: false },
+        { id: 4, name: "Review application code", time: "14:00", priority: "Medium", completed: false },
+        { id: 5, name: "Update documentation", time: "15:30", priority: "Low", completed: false },
+        { id: 6, name: "Plan tomorrow's tasks", time: "17:00", priority: "Low", completed: false }
+    ];
+    saveTasks();
 }
 
-function addTask() {
-    const input = document.getElementById("taskInput");
-    const taskName = input.value.trim();
+// Save tasks
+function saveTasks() {
+    localStorage.setItem("dailyFlowTasks", JSON.stringify(tasks));
+}
 
-    if (!taskName) {
-        alert("Please enter a task!");
+// Add task
+function addTask() {
+    const name = taskName.value.trim();
+    const time = taskTime.value;
+    const priority = taskPriority.value;
+
+    if (!name) {
+        alert("Please enter a task name.");
         return;
     }
 
     tasks.push({
         id: Date.now(),
-        name: taskName,
+        name: name,
+        time: time,
+        priority: priority,
         completed: false
     });
 
-    input.value = "";
-    saveTasks();
-    displayTasks();
-}
-
-function toggleTask(id) {
-    tasks = tasks.map(task =>
-        task.id === id
-            ? { ...task, completed: !task.completed }
-            : task
-    );
+    taskName.value = "";
+    taskTime.value = "";
 
     saveTasks();
-    displayTasks();
+    renderTasks();
 }
 
-function deleteTask(id) {
-    tasks = tasks.filter(task => task.id !== id);
-    saveTasks();
-    displayTasks();
+// Update statistics
+function updateStats() {
+    const total = tasks.length;
+    const completed = tasks.filter(task => task.completed).length;
+    const pending = total - completed;
+
+    const percentage = total === 0
+        ? 0
+        : Math.round((completed / total) * 100);
+
+    document.getElementById("totalTasks").textContent = total;
+    document.getElementById("completedTasks").textContent = completed;
+    document.getElementById("pendingTasks").textContent = pending;
+
+    document.getElementById("progressPercent").textContent =
+        percentage + "%";
+
+    document.getElementById("progressLabel").textContent =
+        percentage + "% done";
+
+    document.getElementById("progressCircle").style.background =
+        `conic-gradient(#e7b849 ${percentage}%, #f5e9ca 0)`;
 }
 
-function filterTasks(filter) {
-    currentFilter = filter;
-    displayTasks();
-}
+// Display tasks
+function renderTasks() {
+    taskList.innerHTML = "";
 
-function displayTasks() {
-    const list = document.getElementById("taskList");
-    list.innerHTML = "";
+    const filter = taskFilter.value;
 
     const filteredTasks = tasks.filter(task => {
-        if (currentFilter === "pending") return !task.completed;
-        if (currentFilter === "completed") return task.completed;
+        if (filter === "completed") return task.completed;
+        if (filter === "pending") return !task.completed;
         return true;
     });
 
+    if (filteredTasks.length === 0) {
+        taskList.innerHTML =
+            '<p class="empty">No tasks found. Add a new task!</p>';
+    }
+
     filteredTasks.forEach(task => {
-        const li = document.createElement("li");
+        const item = document.createElement("div");
 
-        const label = document.createElement("span");
-        label.textContent = task.name;
-        label.className = task.completed ? "completed" : "";
-        label.style.cursor = "pointer";
-        label.onclick = () => toggleTask(task.id);
+        item.className = "task-item" +
+            (task.completed ? " done" : "");
 
-        const button = document.createElement("button");
-        button.textContent = "Delete";
-        button.className = "delete-btn";
-        button.onclick = () => deleteTask(task.id);
+        const info = document.createElement("div");
+        info.className = "task-info";
 
-        li.appendChild(label);
-        li.appendChild(button);
-        list.appendChild(li);
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.completed;
+
+        checkbox.addEventListener("change", () => {
+            task.completed = checkbox.checked;
+            saveTasks();
+            renderTasks();
+        });
+
+        const details = document.createElement("div");
+
+        const name = document.createElement("div");
+        name.className = "task-name";
+        name.textContent = task.name;
+
+        const meta = document.createElement("div");
+        meta.className = "task-meta";
+        meta.textContent = task.time
+            ? "Time: " + task.time
+            : "Time not specified";
+
+        details.appendChild(name);
+        details.appendChild(meta);
+
+        info.appendChild(checkbox);
+        info.appendChild(details);
+
+        const priority = document.createElement("span");
+        priority.className = "priority " + task.priority;
+        priority.textContent = task.priority;
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.className = "delete-btn";
+        deleteBtn.textContent = "Delete";
+
+        deleteBtn.addEventListener("click", () => {
+            tasks = tasks.filter(t => t.id !== task.id);
+            saveTasks();
+            renderTasks();
+        });
+
+        item.appendChild(info);
+        item.appendChild(priority);
+        item.appendChild(deleteBtn);
+
+        taskList.appendChild(item);
     });
+
+    updateStats();
 }
 
-displayTasks();
+// Event listeners
+addTaskBtn.addEventListener("click", addTask);
+
+taskName.addEventListener("keypress", event => {
+    if (event.key === "Enter") {
+        addTask();
+    }
+});
+
+taskFilter.addEventListener("change", renderTasks);
+
+// Initial display
+renderTasks();
